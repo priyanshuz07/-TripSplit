@@ -1,0 +1,80 @@
+{% extends "travel_expenses/base.html" %}
+{% load money %}
+{% block title %}{{ trip.destination }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>{{ trip.destination }}</h1>
+  <p>{{ trip.start_date|date:"j M Y" }} – {{ trip.end_date|date:"j M Y" }} · {{ trip.status }}</p>
+  <p class="total">Total spent <strong>{{ total|inr }}</strong></p>
+  <a class="button sand" href="{% url 'trip_edit' trip.pk %}">Edit trip</a>
+  <a class="button ghost" href="{% url 'trip_delete' trip.pk %}">Delete trip</a>
+</section>
+
+<div class="columns">
+<div>
+  <section class="panel">
+    <h2>Travellers</h2>
+    <ul class="list">
+      {% for member in members %}
+      <li>
+        <span class="avatar c{{ member.colour }}" aria-hidden="true">{{ member.initials }}</span>
+        <span class="grow">{{ member.name }}</span>
+        <form method="post" action="{% url 'member_remove' trip.pk member.pk %}" data-confirm="Remove {{ member.name }}? Everyone's share will change.">{% csrf_token %}<button class="link">Remove</button></form>
+      </li>
+      {% empty %}<li class="empty">Add the people travelling with you.</li>{% endfor %}
+    </ul>
+    <form method="post" action="{% url 'member_add' trip.pk %}">{% csrf_token %}{{ member_form.as_p }}<button>Add member</button></form>
+  </section>
+
+  <section class="panel">
+    <h2>Add an expense</h2>
+    {% if members %}
+      <form method="post" action="{% url 'expense_add' trip.pk %}">{% csrf_token %}{{ expense_form.as_p }}<button>Add expense</button></form>
+      <p class="hint">Split equally among all {{ members|length }} member{{ members|length|pluralize }}.</p>
+    {% else %}
+      <p class="empty">Add at least one member before recording expenses.</p>
+    {% endif %}
+  </section>
+</div>
+
+<div>
+  <section class="panel">
+    <h2>Expenses</h2>
+    <ul class="list">
+      {% for expense in expenses %}
+      <li>
+        <span class="avatar c{{ expense.paid_by.colour }}" aria-hidden="true">{{ expense.paid_by.initials }}</span>
+        <span class="grow"><strong>{{ expense.description }}</strong><br><small>Paid by {{ expense.paid_by.name }}</small></span>
+        <span class="amount">{{ expense.amount|inr }}</span>
+        <span class="actions"><a href="{% url 'expense_edit' trip.pk expense.pk %}">Edit</a> <a href="{% url 'expense_delete' trip.pk expense.pk %}">Delete</a></span>
+      </li>
+      {% empty %}<li class="empty">No expenses recorded yet.</li>{% endfor %}
+    </ul>
+  </section>
+
+  <section class="panel settlement">
+    <h2>Settlement summary</h2>
+    {% if balances %}
+    <div class="scroll"><table>
+      <thead><tr><th>Member</th><th>Paid</th><th>Share</th><th>Balance</th></tr></thead>
+      <tbody>
+        {% for b in balances %}
+        <tr>
+          <td>{{ b.member.name }}</td><td>{{ b.paid|inr }}</td><td>{{ b.share|inr }}</td>
+          <td class="{% if b.net > 0 %}receive{% elif b.net < 0 %}pay{% endif %}">{% if b.net > 0 %}Receives {{ b.amount_due|inr }}{% elif b.net < 0 %}Pays {{ b.amount_due|inr }}{% else %}Settled{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    <h3>Who pays whom</h3>
+    <ul class="list">
+      {% for t in transfers %}
+      <li><span class="grow"><strong>{{ t.payer.name }}</strong> pays <strong>{{ t.receiver.name }}</strong></span><span class="amount">{{ t.amount|inr }}</span></li>
+      {% empty %}<li class="empty">Everyone is settled up.</li>{% endfor %}
+    </ul>
+    <p class="hint">When the total does not divide evenly, the first members listed carry one extra paisa each.</p>
+    {% else %}<p class="empty">Add members to see balances.</p>{% endif %}
+  </section>
+</div>
+</div>
+{% endblock %}

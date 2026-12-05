@@ -1,0 +1,12 @@
+{% extends "travel_expenses/base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>Welcome aboard</h1>
+  <form method="post">{% csrf_token %}{{ form.as_p }}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button>Log in</button>
+  </form>
+  <p>New here? <a href="{% url 'register' %}">Create an account</a></p>
+</section>
+{% endblock %}

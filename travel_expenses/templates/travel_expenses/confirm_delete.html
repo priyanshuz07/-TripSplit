@@ -1,0 +1,9 @@
+{% extends "travel_expenses/base.html" %}
+{% block title %}Confirm delete{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>Are you sure?</h1>
+  <p>This will permanently delete {{ what }}.</p>
+  <form method="post">{% csrf_token %}<button class="danger">Delete</button> <a href="{% url 'trip_detail' trip.pk %}">Cancel</a></form>
+</section>
+{% endblock %}

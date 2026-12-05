@@ -1,0 +1,26 @@
+{% extends "travel_expenses/base.html" %}
+{% load money %}
+{% block content %}
+<section class="hero">
+  <h1>Where to next?</h1>
+  <p>Share the journey, split the costs fairly.</p>
+  <a class="button sand" href="{% url 'trip_create' %}">+ Plan a trip</a>
+</section>
+{% if not trips %}<p class="empty">No trips yet. Plan your first one.</p>{% endif %}
+{% for label, group in groups %}{% if group %}
+  <h2>{{ label }}</h2>
+  <div class="cards">
+    {% for trip in group %}
+    <a class="card" href="{% url 'trip_detail' trip.pk %}">
+      <div class="scene scene-{{ trip.theme }}"><span class="tag">{{ trip.status }}</span></div>
+      <div class="card-body">
+        <h3>{{ trip.destination }}</h3>
+        <p>{{ trip.start_date|date:"j M Y" }} – {{ trip.end_date|date:"j M Y" }}</p>
+        <div class="avatars">{% for member in trip.members.all %}<span class="avatar c{{ member.colour }}" title="{{ member.name }}">{{ member.initials }}</span>{% endfor %}</div>
+        <strong>{{ trip.total|inr }}</strong> spent
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+{% endif %}{% endfor %}
+{% endblock %}

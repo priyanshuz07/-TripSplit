@@ -1,0 +1,29 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Trips{% endblock %} · TripSplit</title>
+  <link rel="stylesheet" href="{% static 'travel_expenses/style.css' %}">
+  <script src="{% static 'travel_expenses/app.js' %}" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{% url 'trip_list' %}"><span aria-hidden="true">✈</span> TripSplit</a>
+    <nav>
+      {% if user.is_authenticated %}
+        <a href="{% url 'trip_list' %}">My trips</a>
+        <a href="{% url 'trip_create' %}">New trip</a>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Log out ({{ user.username }})</button></form>
+      {% else %}
+        <a href="{% url 'login' %}">Log in</a>
+        <a href="{% url 'register' %}">Register</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main>
+    {% for message in messages %}<p class="notice {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

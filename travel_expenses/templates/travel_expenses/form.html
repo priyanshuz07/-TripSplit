@@ -1,0 +1,10 @@
+{% extends "travel_expenses/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>{{ title }}</h1>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button>Save</button>
+    <a href="{% if cancel_trip %}{% url 'trip_detail' cancel_trip %}{% else %}{% url 'trip_list' %}{% endif %}">Cancel</a>
+  </form>
+</section>
+{% endblock %}
